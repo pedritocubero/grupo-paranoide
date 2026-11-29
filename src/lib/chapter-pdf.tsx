@@ -2,6 +2,7 @@ import { Document, Font, Page, StyleSheet, Text, View } from '@react-pdf/rendere
 import type { SerializedEditorState } from 'lexical'
 import path from 'path'
 import React from 'react'
+import { ignoreBottomMargin, keepWithNextSpace } from '@/lib/pdf-keep'
 import { extractHeadings } from '@/lib/headings'
 import { stripTrailingPeriod, stripQuoteMarks } from '@/lib/citations'
 import { hyphenateEs } from '@/lib/hyphenation-es'
@@ -301,14 +302,14 @@ function renderBlock(
   node: LexicalNode,
   key: string,
   extraStyle?: Record<string, unknown>,
-  keepWithNext?: boolean,
+  keepWithNext?: number,
 ): React.ReactNode {
   switch (node.type) {
     case 'paragraph': {
       const children = node.children ?? []
       if (children.length === 0) return <View key={key} style={{ marginBottom: 8 }} />
       return (
-        <View key={key} style={{ ...styles.paragraph, ...extraStyle }} minPresenceAhead={keepWithNext ? 120 : undefined}>
+        <View key={key} style={{ ...styles.paragraph, ...extraStyle }} minPresenceAhead={keepWithNext ?? ignoreBottomMargin({ ...styles.paragraph, ...extraStyle })}>
           <Text hyphenationCallback={bodyHyphenation}>{renderInline(children)}</Text>
         </View>
       )
@@ -319,7 +320,7 @@ function renderBlock(
       const style =
         tag === 'h1' ? styles.heading1 : tag === 'h2' ? styles.heading2 : tag === 'h3' ? styles.heading3 : styles.heading4
       return (
-        <View key={key} style={{ ...style, ...extraStyle }} minPresenceAhead={60}>
+        <View key={key} style={{ ...style, ...extraStyle }} minPresenceAhead={keepWithNext ?? 60}>
           <Text hyphenationCallback={bodyHyphenation}>{renderInline(node.children ?? [])}</Text>
         </View>
       )
@@ -327,7 +328,7 @@ function renderBlock(
 
     case 'quote':
       return (
-        <View key={key} style={{ ...styles.quote, ...extraStyle }}>
+        <View key={key} style={{ ...styles.quote, ...extraStyle }} minPresenceAhead={ignoreBottomMargin({ ...styles.quote, ...extraStyle })}>
           <Text style={{ fontSize: 11 }} hyphenationCallback={bodyHyphenation}>{renderInline(stripQuoteMarks(node).children ?? [])}</Text>
         </View>
       )
@@ -406,11 +407,12 @@ function renderLexical(content: SerializedEditorState, locale: string): React.Re
   bodyHyphenation = locale === 'es' ? hyphenateEs : undefined
   const root = content.root as unknown as LexicalNode
   const children = (root.children ?? []).map(asQuoteIfCitation)
+  const space = keepWithNextSpace(children)
   return children.map((child, i) => {
     const next = children[i + 1]
     // Igual que la web: sin punto final en epígrafes de cita ni en títulos h2-h4.
     const dropPeriod = isQuoteLabel(child, next) || (child.type === 'heading' && ['h2', 'h3', 'h4'].includes(child.tag as string))
-    return renderBlock(dropPeriod ? stripTrailingPeriod(child) : child, String(i), blockExtraStyle(child, next), isQuoteLabel(child, next))
+    return renderBlock(dropPeriod ? stripTrailingPeriod(child) : child, String(i), blockExtraStyle(child, next), space[i])
   })
 }
 
