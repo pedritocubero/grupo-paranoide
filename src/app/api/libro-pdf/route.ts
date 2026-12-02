@@ -13,7 +13,11 @@ export const maxDuration = 300
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
-  const locale = (searchParams.get('locale') ?? 'es') as 'es' | 'en'
+  const rawLocale = searchParams.get('locale') ?? 'es'
+  if (rawLocale !== 'es' && rawLocale !== 'en') {
+    return new Response('Not found', { status: 404 })
+  }
+  const locale: 'es' | 'en' = rawLocale
 
   const payload = await getPayloadClient()
 

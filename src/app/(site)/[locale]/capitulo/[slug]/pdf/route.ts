@@ -15,6 +15,9 @@ export async function GET(
   { params }: { params: Promise<{ locale: string; slug: string }> },
 ) {
   const { locale, slug } = await params
+  if (locale !== 'es' && locale !== 'en') {
+    return new Response('Not found', { status: 404 })
+  }
   const payload = await getPayloadClient()
 
   const { docs } = await payload.find({
