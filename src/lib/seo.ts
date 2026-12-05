@@ -1,8 +1,8 @@
 export const SITE_URL = 'https://elgrupoparanoide.com'
 
 export const SITE_DESCRIPTION = {
-  es: 'El grupo paranoide: ensayo de Pedro Cubero Bros, de lectura libre y gratuita, con descarga en PDF.',
-  en: 'The Paranoid Group: an essay by Pedro Cubero Bros, free to read online, with PDF download.',
+  es: 'Texto de Pedro Cubero Bros sobre la conducta paranoide y la dimensión social del paranoidismo. Se describen las características comunes a los grupos paranoides. Lectura libre y gratuita, con descarga en PDF.',
+  en: 'Essay by Pedro Cubero Bros on paranoid behavior and the social dimension of paranoidism. It describes the characteristics common to paranoid groups. Free to read online, with PDF download.',
 } as const
 
 export function localeOf(locale: string): 'es' | 'en' {
