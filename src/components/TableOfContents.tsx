@@ -10,25 +10,40 @@ type Props = {
 
 export function TableOfContents({ headings, locale }: Props) {
   const [activeId, setActiveId] = useState<string>('')
-  const observerRef = useRef<IntersectionObserver | null>(null)
   const navRef = useRef<HTMLElement | null>(null)
   const hoveringRef = useRef(false)
 
+  // El apartado activo es el último epígrafe cuyo comienzo ya ha pasado la línea de lectura
+  // (a un 20 % de la altura de la ventana). Se calcula por posición y no por "cruces", para
+  // que también funcione tras un salto (buscador del navegador, enlaces, recarga a mitad).
   useEffect(() => {
-    observerRef.current?.disconnect()
     const els = headings
       .map((h) => document.getElementById(h.id))
       .filter(Boolean) as HTMLElement[]
-
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting)
-        if (visible.length > 0) setActiveId(visible[0].target.id)
-      },
-      { rootMargin: '-10% 0px -80% 0px' },
-    )
-    els.forEach((el) => observerRef.current!.observe(el))
-    return () => observerRef.current?.disconnect()
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const line = window.innerHeight * 0.2
+      let current = ''
+      for (const el of els) {
+        if (el.getBoundingClientRect().top <= line) current = el.id
+        else break
+      }
+      setActiveId(current)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    window.addEventListener('hashchange', schedule)
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('hashchange', schedule)
+    }
   }, [headings])
 
   // Al cambiar de apartado, el índice (solo él, no la página) se desplaza para dejar
