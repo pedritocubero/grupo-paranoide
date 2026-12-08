@@ -534,7 +534,7 @@ export function ChapterDocument({
               {refsLabel}
             </Text>
             {references.map((ref) => (
-              <View key={ref.num} style={{ flexDirection: 'row', marginBottom: 6 }}>
+              <View key={ref.num} wrap={false} style={{ flexDirection: 'row', marginBottom: 6 }}>
                 <Text style={{ fontFamily: 'Times-Roman', fontSize: 10.5, color: '#555555', width: 24, flexShrink: 0 }}>
                   {ref.num}.
                 </Text>

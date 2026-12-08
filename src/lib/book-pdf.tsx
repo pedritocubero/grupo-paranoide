@@ -32,6 +32,7 @@ type ChapterData = {
   subtitle?: string
   order: number
   sections: Array<{ blockId: string; content?: SerializedEditorState | null }>
+  references?: Array<{ num: number; text: string }>
 }
 
 const styles = StyleSheet.create({
@@ -272,6 +273,7 @@ function blockExtraStyle(node: LexicalNode, next?: LexicalNode): Record<string, 
 export function BookDocument({ chapters, locale }: { chapters: ChapterData[]; locale: string }) {
   const chapterLabel = locale === 'es' ? 'Capítulo' : 'Chapter'
   const bookTitle = locale === 'es' ? 'El grupo paranoide' : 'The Paranoid Group'
+  const refsLabel = locale === 'es' ? 'REFERENCIAS' : 'REFERENCES'
 
   return (
     <Document title={bookTitle} author="Pedro Cubero Bros" language={locale}>
@@ -306,6 +308,24 @@ export function BookDocument({ chapters, locale }: { chapters: ChapterData[]; lo
           <Page size="A4" style={styles.page}>
             {chapter.sections.map((section) =>
               section.content ? renderLexical(section.content, locale) : null,
+            )}
+            {/* Referencias del capítulo: mismo aspecto que en chapter-pdf.tsx */}
+            {chapter.references && chapter.references.length > 0 && (
+              <View break style={{ marginTop: 32, paddingTop: 16, borderTop: '1px solid #e0e0e0' }}>
+                <Text style={{ fontFamily: 'Helvetica', fontSize: 7, letterSpacing: 2, color: '#aaaaaa', marginBottom: 16 }}>
+                  {refsLabel}
+                </Text>
+                {chapter.references.map((ref) => (
+                  <View key={ref.num} wrap={false} style={{ flexDirection: 'row', marginBottom: 6 }}>
+                    <Text style={{ fontFamily: 'Times-Roman', fontSize: 10.5, color: '#555555', width: 24, flexShrink: 0 }}>
+                      {ref.num}.
+                    </Text>
+                    <Text style={{ fontFamily: 'Times-Roman', fontSize: 10.5, color: '#555555', flex: 1, lineHeight: 1.5 }}>
+                      {ref.text}
+                    </Text>
+                  </View>
+                ))}
+              </View>
             )}
             <Text style={styles.header} fixed hyphenationCallback={noHyphenation}>
               {`${bookTitle}. ${chapter.title.trim().replace(/\.$/, '')}`}

@@ -37,6 +37,7 @@ export async function GET(req: Request) {
       blockId: string
       content?: SerializedEditorState | null
     }>,
+    references: (chapter.references ?? []) as Array<{ num: number; text: string }>,
   }))
 
   let pdfBuffer: Buffer
