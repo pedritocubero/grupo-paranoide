@@ -9,7 +9,7 @@ import { trackPdfDownload } from '@/lib/track-pdf'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
-export const maxDuration = 300
+export const maxDuration = 800
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
