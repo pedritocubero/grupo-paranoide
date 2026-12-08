@@ -71,18 +71,15 @@ export default async function CapitulosPage({ params }: Props) {
   return (
     <div className="max-w-2xl mx-auto px-6 py-16">
       <div className="mb-16 text-center">
-        <p className="font-sans text-xs tracking-widest uppercase text-stone-400 mb-4">
-          Pedro Cubero Bros
-        </p>
         <h1 className="font-serif text-4xl text-foreground leading-tight">
           {locale === 'en' ? 'The Paranoid Group' : 'El grupo paranoide'}
         </h1>
       </div>
 
       <details className="mb-16 group">
-        <summary className="cursor-pointer list-none font-sans text-xs tracking-widest uppercase text-stone-400 hover:text-stone-600 transition-colors mb-0 flex items-center gap-2">
+        <summary className="cursor-pointer list-none font-sans text-sm tracking-widest uppercase text-stone-700 hover:text-foreground transition-colors mb-0 flex items-center gap-2">
           <span className="inline-block transition-transform group-open:rotate-90">▶</span>
-          {locale === 'es' ? 'Sobre «El Grupo Paranoide»' : 'About “El Grupo Paranoide”'}
+          {locale === 'es' ? 'Preámbulo' : 'Preamble'}
         </summary>
         <div className="mt-6 font-serif text-base leading-relaxed text-stone-700 space-y-5">
         {locale === 'en' ? (
@@ -246,13 +243,9 @@ export default async function CapitulosPage({ params }: Props) {
         </div>
       </details>
 
-      <div className="text-center mb-16">
-        <p className="font-serif text-sm text-stone-500">
-          {locale === 'es'
-            ? 'Cada capítulo puede descargarse en PDF desde su página.'
-            : 'Each chapter can be downloaded as a PDF from its page.'}
-        </p>
-      </div>
+      <h2 className="font-sans text-sm tracking-widest uppercase text-stone-700 mb-10">
+        {locale === 'es' ? 'Índice' : 'Contents'}
+      </h2>
 
       <div className="space-y-12">
         {byPart.map(({ part, label, chapters: partChapters }) => (
