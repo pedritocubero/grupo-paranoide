@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/seo'
 export const revalidate = 3600
 
 // Páginas fijas que se ofrecen en los dos idiomas.
-const STATIC_PATHS = ['', '/capitulos', '/obstinaciones', '/sobre-mi']
+const STATIC_PATHS = ['', '/capitulos', '/sobre-mi']
 
 function entry(path: string): MetadataRoute.Sitemap {
   const languages = { es: `${SITE_URL}/es${path}`, en: `${SITE_URL}/en${path}` }

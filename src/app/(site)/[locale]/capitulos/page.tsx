@@ -39,6 +39,11 @@ const PART_LABELS: Record<string, { es: string; en: string }> = {
     es: 'Parte III. Los grupos paranoides: cómo son',
     en: 'Part III. Paranoid groups: what they are like',
   },
+  // El valor guardado en la base de datos sigue siendo «obstinaciones»; es la Parte IV.
+  obstinaciones: {
+    es: 'Parte IV. Obstinaciones',
+    en: 'Part IV. Obstinacies',
+  },
 }
 
 type Props = {
@@ -57,7 +62,7 @@ export default async function CapitulosPage({ params }: Props) {
     select: { slug: true, title: true, subtitle: true, order: true, part: true },
   })
 
-  const byPart = (['I', 'II', 'III'] as const).map((part) => ({
+  const byPart = (['I', 'II', 'III', 'obstinaciones'] as const).map((part) => ({
     part,
     label: PART_LABELS[part][locale as 'es' | 'en'] ?? PART_LABELS[part].es,
     chapters: chapters.filter((c) => c.part === part),
@@ -125,7 +130,7 @@ export default async function CapitulosPage({ params }: Props) {
                 as well as in larger ones, and can affect large societies as a whole.
               </li>
             </ol>
-            <p>The book is structured in three parts.</p>
+            <p>The book is structured in four parts.</p>
             <p>
               <a href="#parte-i" className="hover:text-stone-900 transition-colors">The first</a>{' '}
               introduces the concept of the{' '}
@@ -145,6 +150,16 @@ export default async function CapitulosPage({ params }: Props) {
               the most extensive, is devoted to the detailed description of the{' '}
               <strong>characteristics of paranoid contagion groups</strong> and the changes they
               induce in individuals.
+            </p>
+            <p>
+              In{' '}
+              <a href="#parte-iv" className="hover:text-stone-900 transition-colors">the fourth part</a>{' '}
+              we will address a set of pathologies (such as obsessive personality, anorexia nervosa
+              or work addiction) that have not traditionally been associated with the paranoid
+              spectrum. They constitute another field for the display of pride, enmity and rigidity:
+              that of inflexible adherence to the values which, since the Industrial Revolution, have
+              gradually given shape to what is now understood as the right way to live, especially
+              among the middle classes.
             </p>
           </>
         ) : (
@@ -193,7 +208,7 @@ export default async function CapitulosPage({ params }: Props) {
                 su conjunto.
               </li>
             </ol>
-            <p>El libro se estructura en tres partes.</p>
+            <p>El libro se estructura en cuatro partes.</p>
             <p>
               <a href="#parte-i" className="hover:text-stone-900 transition-colors">La primera</a>{' '}
               introduce el concepto de{' '}
@@ -214,7 +229,17 @@ export default async function CapitulosPage({ params }: Props) {
               <a href="#parte-iii" className="hover:text-stone-900 transition-colors">La tercera parte</a>,
               la más extensa, se consagra a la descripción detallada de las{' '}
               <strong>características de los grupos de contagio paranoide</strong> y de los cambios que
-              inducen en los individuos.
+              provocan en los individuos.
+            </p>
+            <p>
+              En{' '}
+              <a href="#parte-iv" className="hover:text-stone-900 transition-colors">la cuarta parte</a>{' '}
+              abordaremos un conjunto de patologías (como la personalidad obsesiva, la anorexia
+              nerviosa o la adicción al trabajo) que tradicionalmente no se han asociado al espectro
+              paranoide. Constituyen otro campo para el despliegue del orgullo, la enemistad y la
+              rigidez: el de la adhesión inflexible a los valores que, a partir de la Revolución
+              Industrial, han dado cuerpo, paulatinamente, a lo que hoy se entiende como la forma
+              correcta de vivir, especialmente entre las clases medias.
             </p>
           </>
         )}
@@ -232,7 +257,7 @@ export default async function CapitulosPage({ params }: Props) {
 
       <div className="space-y-12">
         {byPart.map(({ part, label, chapters: partChapters }) => (
-          <section key={part} id={`parte-${part.toLowerCase()}`}>
+          <section key={part} id={part === 'obstinaciones' ? 'parte-iv' : `parte-${part.toLowerCase()}`}>
             <h2 className="font-sans text-xs tracking-widest uppercase text-stone-400 mb-6 pb-3 border-b border-stone-100">
               {label}
             </h2>

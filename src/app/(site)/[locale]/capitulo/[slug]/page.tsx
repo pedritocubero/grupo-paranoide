@@ -23,18 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale: locale as 'es' | 'en',
     where: { slug: { equals: slug } },
     limit: 1,
-    select: { title: true, subtitle: true, part: true },
+    select: { title: true, subtitle: true },
   })
   const chapter = docs[0]
   if (!chapter) return {}
-  const bookName =
-    (chapter.part as string) === 'obstinaciones'
-      ? locale === 'es'
-        ? 'Obstinaciones'
-        : 'Obstinacies'
-      : locale === 'es'
-        ? 'El grupo paranoide'
-        : 'The Paranoid Group'
+  const bookName = locale === 'es' ? 'El grupo paranoide' : 'The Paranoid Group'
   const title = `${chapter.title as string} — ${bookName}`
   const subtitle = (chapter.subtitle as string | null | undefined) || undefined
   const description = subtitle ?? SITE_DESCRIPTION[localeOf(locale)]
@@ -61,16 +54,11 @@ export default async function CapituloPage({ params }: Props) {
   if (!chapter) notFound()
 
   const order = chapter.order as number
-  // "El grupo paranoide" son las Partes I/II/III, numeradas de forma continua entre ellas.
-  // "Obstinaciones" (y futuras secciones fuera del libro) tienen su propia numeración aparte,
-  // así que el capítulo anterior/siguiente no debe cruzar de una a otra.
-  const bookParts = (chapter.part as string) === 'obstinaciones' ? ['obstinaciones'] : ['I', 'II', 'III']
-
   const [{ docs: prevDocs }, { docs: nextDocs }] = await Promise.all([
     payload.find({
       collection: 'chapters',
       locale: locale as 'es' | 'en',
-      where: { and: [{ order: { equals: order - 1 } }, { part: { in: bookParts } }] },
+      where: { order: { equals: order - 1 } },
       limit: 1,
       depth: 0,
       select: { slug: true, title: true, order: true },
@@ -78,7 +66,7 @@ export default async function CapituloPage({ params }: Props) {
     payload.find({
       collection: 'chapters',
       locale: locale as 'es' | 'en',
-      where: { and: [{ order: { equals: order + 1 } }, { part: { in: bookParts } }] },
+      where: { order: { equals: order + 1 } },
       limit: 1,
       depth: 0,
       select: { slug: true, title: true, order: true },

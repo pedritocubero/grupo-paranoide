@@ -461,9 +461,6 @@ type Chapter = {
   references?: Reference[]
 }
 
-const BOOK_TITLES: Record<string, { es: string; en: string }> = {
-  obstinaciones: { es: 'Obstinaciones', en: 'Obstinacies' },
-}
 const MAIN_BOOK_TITLE = { es: 'El grupo paranoide', en: 'The Paranoid Group' }
 
 export function ChapterDocument({
@@ -474,7 +471,7 @@ export function ChapterDocument({
   locale: string
 }) {
   const lang = locale === 'es' ? 'es' : 'en'
-  const bookTitle = (BOOK_TITLES[chapter.part as string] ?? MAIN_BOOK_TITLE)[lang]
+  const bookTitle = MAIN_BOOK_TITLE[lang]
   // Encabezado de página: «Libro. Capítulo», sin punto final.
   const headerText = `${bookTitle}. ${(chapter.title as string).trim().replace(/\.$/, '')}`
   const chapterLabel = locale === 'es' ? 'Capítulo' : 'Chapter'

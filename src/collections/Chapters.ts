@@ -94,7 +94,7 @@ export const Chapters: CollectionConfig = {
             { label: 'Parte I', value: 'I' },
             { label: 'Parte II', value: 'II' },
             { label: 'Parte III', value: 'III' },
-            { label: 'Obstinaciones', value: 'obstinaciones' },
+            { label: 'Parte IV (Obstinaciones)', value: 'obstinaciones' },
           ],
         },
         {

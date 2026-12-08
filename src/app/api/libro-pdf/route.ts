@@ -26,7 +26,7 @@ export async function GET(req: Request) {
     locale,
     sort: 'order',
     limit: 100,
-    where: { part: { in: ['I', 'II', 'III'] } },
+    where: { part: { in: ['I', 'II', 'III', 'obstinaciones'] } },
   })
 
   const chaptersData = chapters.map((chapter) => ({
