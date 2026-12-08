@@ -16,7 +16,7 @@ export default async function HeroLayout({ children, params }: Props) {
   const { locale } = await params
 
   return (
-    <div className="min-h-screen bg-stone-900">
+    <div className="relative min-h-screen bg-stone-900">
       <HtmlLang locale={locale} />
       <header className="absolute top-0 left-0 right-0 z-10">
         <nav className="w-full px-10 h-16 flex items-center justify-between gap-8">
@@ -40,6 +40,18 @@ export default async function HeroLayout({ children, params }: Props) {
           </div>
         </nav>
       </header>
+      {/* Móvil: enlaces en columna en la parte baja de la foto (100svh = alto visible) */}
+      <nav className="md:hidden absolute top-[calc(100svh-10rem)] left-0 right-0 z-10 flex flex-col items-center gap-3">
+        {NAV_LINKS.map(({ href, es, en }) => (
+          <Link
+            key={href}
+            href={`/${locale}${href}`}
+            className="font-sans text-xs tracking-widest uppercase text-white border-b border-white/50 py-2"
+          >
+            {locale === 'en' ? en : es}
+          </Link>
+        ))}
+      </nav>
       {children}
     </div>
   )

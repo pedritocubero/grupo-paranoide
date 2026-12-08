@@ -39,6 +39,18 @@ export default async function LocaleLayout({ children, params }: Props) {
             <LangSelector locale={locale} />
           </div>
         </nav>
+        {/* Móvil: los enlaces van en una segunda línea */}
+        <nav className="md:hidden px-6 pb-3 flex items-center gap-6">
+          {NAV_LINKS.map(({ href, es, en }) => (
+            <Link
+              key={href}
+              href={`/${locale}${href}`}
+              className="font-sans text-sm text-stone-600 hover:text-foreground transition-colors py-1"
+            >
+              {locale === 'en' ? en : es}
+            </Link>
+          ))}
+        </nav>
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-stone-100 mt-24">

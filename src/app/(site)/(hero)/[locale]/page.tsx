@@ -27,7 +27,7 @@ export default async function LandingPage({ params }: Props) {
   return (
     <>
       {/* Sección 1 — Hero principal con lémur */}
-      <section className="relative h-screen flex items-start justify-center overflow-hidden">
+      <section className="relative h-[100svh] md:h-screen flex items-start justify-center overflow-hidden">
         <Image
           src="/lemur1.jpg"
           alt="El grupo paranoide"
