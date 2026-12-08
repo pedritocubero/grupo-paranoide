@@ -8,7 +8,7 @@ type Props = {
 }
 
 const NAV_LINKS = [
-  { href: '/capitulos', es: 'El grupo paranoide', en: 'The Paranoid Group' },
+  { href: '/capitulos', es: 'Capítulos', en: 'Chapters' },
   { href: '/sobre-mi', es: 'Sobre mí', en: 'About me' },
 ]
 
@@ -24,7 +24,7 @@ export default async function HeroLayout({ children, params }: Props) {
             href={`/${locale}`}
             className="font-serif text-2xl text-white hover:text-amber-50 transition-colors shrink-0"
           >
-            Pedro Cubero Bros
+            {locale === 'en' ? 'Home' : 'Inicio'}
           </Link>
           <div className="flex items-center gap-8">
             {NAV_LINKS.map(({ href, es, en }) => (

@@ -206,3 +206,31 @@ body {
 .citation-link:hover {
   border-bottom-color: #78716c;
 }
+
+/* Portada: título y autor sin tapar los ojos del lémur. La foto (4138×5328) cubre la
+   pantalla alineada arriba, así que su alto pintado es max(alto, 128.76% del ancho) y la
+   cabeza termina hacia el 23,5% de ese alto: en pantallas estrechas el texto va debajo. */
+.hero-text {
+  padding-top: calc(0.24 * max(100svh, 128.76vw));
+}
+/* Pantallas anchas: el texto cabe por encima de la cabeza */
+@media (min-width: 1280px) {
+  .hero-text {
+    padding-top: 10rem;
+  }
+}
+/* Teléfono tumbado: arriba y más compacto */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero-text {
+    padding-top: 3.5rem;
+  }
+  .hero-text h1 {
+    font-size: 2.25rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero-text p {
+    font-size: 1.25rem;
+    margin-top: 0.5rem;
+  }
+}
