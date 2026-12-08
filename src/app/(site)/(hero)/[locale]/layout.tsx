@@ -22,7 +22,7 @@ export default async function HeroLayout({ children, params }: Props) {
         <nav className="w-full px-10 h-16 flex items-center justify-between gap-8">
           <NavLink
             href={`/${locale}`}
-            className="font-serif text-2xl text-white hover:text-amber-50 transition-colors shrink-0"
+            className="font-sans text-[11px] tracking-widest uppercase text-white/95 hover:text-white transition-colors py-3 shrink-0"
           >
             {locale === 'en' ? 'Home' : 'Inicio'}
           </NavLink>
