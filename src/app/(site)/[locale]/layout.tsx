@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import NavLink from '@/components/NavLink'
 import LangSelector from '@/components/LangSelector'
 import HtmlLang from '@/components/HtmlLang'
 
@@ -20,21 +20,22 @@ export default async function LocaleLayout({ children, params }: Props) {
       <HtmlLang locale={locale} />
       <header className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b border-stone-100">
         <nav className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between gap-8">
-          <Link
+          <NavLink
             href={`/${locale}`}
             className="font-sans text-sm text-stone-500 hover:text-foreground transition-colors shrink-0"
           >
             {locale === 'en' ? 'Home' : 'Inicio'}
-          </Link>
+          </NavLink>
           <div className="flex items-center gap-6">
             {NAV_LINKS.map(({ href, es, en }) => (
-              <Link
+              <NavLink
                 key={href}
                 href={`/${locale}${href}`}
+                also={href === '/capitulos' ? `/${locale}/capitulo/` : undefined}
                 className="font-sans text-sm text-stone-600 hover:text-foreground transition-colors hidden md:block"
               >
                 {locale === 'en' ? en : es}
-              </Link>
+              </NavLink>
             ))}
             <LangSelector locale={locale} />
           </div>
@@ -42,13 +43,14 @@ export default async function LocaleLayout({ children, params }: Props) {
         {/* Móvil: los enlaces van en una segunda línea */}
         <nav className="md:hidden px-6 pb-3 flex items-center gap-6">
           {NAV_LINKS.map(({ href, es, en }) => (
-            <Link
+            <NavLink
               key={href}
               href={`/${locale}${href}`}
+              also={href === '/capitulos' ? `/${locale}/capitulo/` : undefined}
               className="font-sans text-sm text-stone-600 hover:text-foreground transition-colors py-1"
             >
               {locale === 'en' ? en : es}
-            </Link>
+            </NavLink>
           ))}
         </nav>
       </header>
