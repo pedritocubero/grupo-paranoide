@@ -247,12 +247,11 @@ export default async function CapitulosPage({ params }: Props) {
       </details>
 
       <div className="text-center mb-16">
-        <a
-          href={`/api/libro-pdf?locale=${locale}`}
-          className="font-sans text-xs tracking-widest uppercase text-stone-400 hover:text-stone-600 transition-colors"
-        >
-          {locale === 'es' ? '↓ Descargar libro completo (PDF)' : '↓ Download full book (PDF)'}
-        </a>
+        <p className="font-serif text-sm text-stone-500">
+          {locale === 'es'
+            ? 'Cada capítulo puede descargarse en PDF desde su página.'
+            : 'Each chapter can be downloaded as a PDF from its page.'}
+        </p>
       </div>
 
       <div className="space-y-12">

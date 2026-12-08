@@ -22,7 +22,6 @@ export default buildConfig({
     components: {
       beforeDashboard: [
         '@/components/admin/AnalyticsLink#AnalyticsLink',
-        '@/components/admin/DownloadBookButton#DownloadBookButton',
         '@/components/admin/WorkflowGuide#WorkflowGuide',
       ],
     },
