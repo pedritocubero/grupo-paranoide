@@ -157,13 +157,19 @@ export default function ChapterPageClient({ initialData, locale, prevChapter, ne
           textNodes.push(tn)
           combined += tn.textContent ?? ''
         }
-        if (!/\(\d+\)/.test(combined)) continue
+        if (!/\(\d+\)|(?:citad[oa]s?|cited) (?:en|in) \d+/i.test(combined)) continue
 
         const matches: { start: number; end: number; num: string }[] = []
-        const re = /\((\d+)\)/g
+        // Dos formas de citar una referencia: "(20)" y "(Autor, citado en 20)".
+        // En la segunda solo se enlaza el número, no la frase.
+        const re = /\((\d+)\)|(?:citad[oa]s?|cited) (?:en|in) (\d+)/gi
         let m: RegExpExecArray | null
         while ((m = re.exec(combined))) {
-          if (validNums.has(m[1])) matches.push({ start: m.index, end: m.index + m[0].length, num: m[1] })
+          const num = m[1] ?? m[2]
+          if (!validNums.has(num)) continue
+          const end = m.index + m[0].length
+          const start = m[1] !== undefined ? m.index : end - num.length
+          matches.push({ start, end, num })
         }
         if (matches.length === 0) continue
 
