@@ -238,9 +238,11 @@ export default function ChapterPageClient({ initialData, locale, prevChapter, ne
             </div>
 
             <div className="mt-8">
-              <span className="font-sans text-xs text-stone-300">
-                {chapterLabel} {data.order}
-              </span>
+              {data.order > 0 && (
+                <span className="font-sans text-xs text-stone-300">
+                  {chapterLabel} {data.order}
+                </span>
+              )}
               <h1 className="font-serif text-4xl leading-tight mt-2 text-foreground">
                 {data.title}
               </h1>

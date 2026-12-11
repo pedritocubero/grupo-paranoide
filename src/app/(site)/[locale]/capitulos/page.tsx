@@ -65,8 +65,12 @@ export default async function CapitulosPage({ params }: Props) {
   const byPart = (['I', 'II', 'III', 'obstinaciones'] as const).map((part) => ({
     part,
     label: PART_LABELS[part][locale as 'es' | 'en'] ?? PART_LABELS[part].es,
-    chapters: chapters.filter((c) => c.part === part),
+    chapters: chapters.filter((c) => c.part === part && (c.order as number) > 0),
   }))
+
+  // El Preámbulo es un capítulo con orden 0. Mientras no exista en la base de datos
+  // se sigue mostrando el texto desplegable de siempre (más abajo).
+  const preamble = chapters.find((c) => (c.order as number) === 0)
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-16">
@@ -76,6 +80,21 @@ export default async function CapitulosPage({ params }: Props) {
         </h1>
       </div>
 
+      {preamble ? (
+        <div className="mb-16">
+          <ChapterIndexList
+            chapters={[
+              {
+                slug: preamble.slug as string,
+                title: preamble.title as string,
+                subtitle: preamble.subtitle as string | null | undefined,
+                order: 0,
+              },
+            ]}
+            locale={locale}
+          />
+        </div>
+      ) : (
       <details className="mb-16 group">
         <summary className="cursor-pointer list-none font-sans text-sm tracking-widest uppercase text-stone-700 hover:text-foreground transition-colors mb-0 flex items-center gap-2">
           <span className="inline-block transition-transform group-open:rotate-90">▶</span>
@@ -242,6 +261,7 @@ export default async function CapitulosPage({ params }: Props) {
         )}
         </div>
       </details>
+      )}
 
       <h2 className="font-sans text-sm tracking-widest uppercase text-stone-700 mb-10">
         {locale === 'es' ? 'Índice' : 'Contents'}

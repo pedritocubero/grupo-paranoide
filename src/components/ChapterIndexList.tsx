@@ -20,7 +20,7 @@ export function ChapterIndexList({
         <li key={chapter.slug}>
           <div className="flex items-baseline gap-4">
             <span className="font-sans text-xs text-stone-300 w-5 shrink-0 text-right">
-              {chapter.order}
+              {chapter.order > 0 ? chapter.order : ''}
             </span>
             <div className="flex-1">
               <div className="flex items-baseline justify-between gap-4">

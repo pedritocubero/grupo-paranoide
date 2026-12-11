@@ -492,9 +492,11 @@ export function ChapterDocument({
       <Page size="A4" style={styles.coverPage}>
         <View style={styles.coverInner}>
           <Text style={styles.coverBookTitle}>{bookTitle}</Text>
-          <Text style={styles.coverChapterNum}>
-            {chapterLabel} {chapter.order as number}
-          </Text>
+          {(chapter.order as number) > 0 && (
+            <Text style={styles.coverChapterNum}>
+              {chapterLabel} {chapter.order as number}
+            </Text>
+          )}
           <Text style={styles.coverTitle} hyphenationCallback={noHyphenation}>
             {chapter.title as string}
           </Text>
