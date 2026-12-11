@@ -1,13 +1,15 @@
 /**
  * Crea el «Preámbulo» como un capítulo más (orden 0), con su texto en ES y EN.
- * Ejecutar con: npx tsx src/scripts/seed-preambulo.ts
+ * Ejecutar con: node --env-file=.env.local node_modules/.bin/tsx src/scripts/seed-preambulo.ts
+ *
+ * Escribe directamente en las tablas (el CLI de Payload no arranca con tsx en este equipo),
+ * todo dentro de una transacción: o se crea entero o no se crea nada.
  *
  * Si ya existe (slug «preambulo») no hace nada. Para deshacerlo basta con borrar ese
  * capítulo en el admin: la página «Capítulos» vuelve al desplegable antiguo.
  */
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { Client } from 'pg'
 import crypto from 'crypto'
 
 type Node = Record<string, unknown>
@@ -106,51 +108,47 @@ const contentEn = root([
 
 const hash = (c: unknown) => crypto.createHash('sha256').update(JSON.stringify(c ?? '')).digest('hex')
 
+const objectId = () => crypto.randomBytes(12).toString('hex')
+
 async function main() {
-  const payload = await getPayload({ config })
+  const db = new Client({ connectionString: process.env.DATABASE_URL })
+  await db.connect()
 
-  const existing = await payload.find({
-    collection: 'chapters',
-    where: { slug: { equals: 'preambulo' } },
-    limit: 1,
-  })
-  if (existing.totalDocs > 0) {
-    console.log('⏭  El Preámbulo ya existe, no se hace nada.')
-    process.exit(0)
+  try {
+    const exists = await db.query('select id from chapters where slug = $1', ['preambulo'])
+    if (exists.rowCount) {
+      console.log('⏭  El Preámbulo ya existe, no se hace nada.')
+      return
+    }
+
+    await db.query('begin')
+    const { rows } = await db.query(
+      `insert into chapters (slug, "order", part) values ('preambulo', 0, 'I') returning id`,
+    )
+    const id = rows[0].id as number
+
+    await db.query(
+      `insert into chapters_locales (_parent_id, _locale, title, published) values
+         ($1, 'es', 'Preámbulo', true), ($1, 'en', 'Preamble', true)`,
+      [id],
+    )
+
+    const blockId = crypto.randomUUID()
+    for (const [locale, content] of [['es', contentEs], ['en', contentEn]] as const) {
+      await db.query(
+        `insert into chapters_sections (_order, _parent_id, id, block_id, translation_status, source_hash, _locale, content)
+         values (1, $1, $2, $3, 'manual', $4, $5, $6)`,
+        [id, objectId(), blockId, hash(content), locale, JSON.stringify(content)],
+      )
+    }
+    await db.query('commit')
+    console.log(`✓ Preámbulo creado (id ${id}) en ES y EN.`)
+  } catch (err) {
+    await db.query('rollback').catch(() => {})
+    throw err
+  } finally {
+    await db.end()
   }
-
-  const blockId = crypto.randomUUID()
-
-  const created = await payload.create({
-    collection: 'chapters',
-    locale: 'es',
-    data: {
-      slug: 'preambulo',
-      order: 0,
-      part: 'I',
-      title: 'Preámbulo',
-      published: true,
-      sections: [
-        { blockId, translationStatus: 'manual', content: contentEs as any, sourceHash: hash(contentEs) },
-      ],
-    } as any,
-  })
-
-  await payload.update({
-    collection: 'chapters',
-    id: created.id,
-    locale: 'en',
-    data: {
-      title: 'Preamble',
-      published: true,
-      sections: [
-        { blockId, translationStatus: 'manual', content: contentEn as any, sourceHash: hash(contentEn) },
-      ],
-    } as any,
-  })
-
-  console.log(`✓ Preámbulo creado (id ${created.id}) en ES y EN.`)
-  process.exit(0)
 }
 
 main().catch((err) => {
