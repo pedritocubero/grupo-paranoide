@@ -65,11 +65,11 @@ export default async function CapitulosPage({ params }: Props) {
   const byPart = (['I', 'II', 'III', 'obstinaciones'] as const).map((part) => ({
     part,
     label: PART_LABELS[part][locale as 'es' | 'en'] ?? PART_LABELS[part].es,
-    chapters: chapters.filter((c) => c.part === part && (c.order as number) > 0),
+    chapters: chapters.filter((c) => c.part === part && (c.order as number) >= 1),
   }))
 
-  // El Preámbulo es un capítulo con orden 0 (no cuenta como capítulo de ninguna parte).
-  const preamble = chapters.find((c) => (c.order as number) === 0)
+  // Preliminares (Preámbulo, orden 0; Siglas, orden 0.5): capítulos sin número, fuera de las partes.
+  const frontMatter = chapters.filter((c) => (c.order as number) < 1)
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-16">
@@ -79,17 +79,15 @@ export default async function CapitulosPage({ params }: Props) {
         </h1>
       </div>
 
-      {preamble && (
+      {frontMatter.length > 0 && (
         <div className="mb-16">
           <ChapterIndexList
-            chapters={[
-              {
-                slug: preamble.slug as string,
-                title: preamble.title as string,
-                subtitle: preamble.subtitle as string | null | undefined,
-                order: 0,
-              },
-            ]}
+            chapters={frontMatter.map((chapter) => ({
+              slug: chapter.slug as string,
+              title: chapter.title as string,
+              subtitle: chapter.subtitle as string | null | undefined,
+              order: chapter.order as number,
+            }))}
             locale={locale}
           />
         </div>

@@ -244,7 +244,7 @@ export default function ChapterPageClient({ initialData, locale, prevChapter, ne
             </div>
 
             <div className="mt-8">
-              {data.order > 0 && (
+              {Number.isInteger(data.order) && data.order > 0 && (
                 <span className="font-sans text-xs text-stone-300">
                   {chapterLabel} {data.order}
                 </span>

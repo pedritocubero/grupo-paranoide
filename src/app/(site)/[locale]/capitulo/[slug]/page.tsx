@@ -58,7 +58,8 @@ export default async function CapituloPage({ params }: Props) {
     payload.find({
       collection: 'chapters',
       locale: locale as 'es' | 'en',
-      where: { order: { equals: order - 1 } },
+      where: { order: { less_than: order } },
+      sort: '-order',
       limit: 1,
       depth: 0,
       select: { slug: true, title: true, order: true },
@@ -66,7 +67,8 @@ export default async function CapituloPage({ params }: Props) {
     payload.find({
       collection: 'chapters',
       locale: locale as 'es' | 'en',
-      where: { order: { equals: order + 1 } },
+      where: { order: { greater_than: order } },
+      sort: 'order',
       limit: 1,
       depth: 0,
       select: { slug: true, title: true, order: true },
