@@ -514,7 +514,16 @@ export function ChapterDocument({
           {headings.map((h, i) => (
             <Text
               key={i}
-              style={h.tag === 'h2' ? styles.tocH2 : h.tag === 'h3' ? styles.tocH3 : styles.tocH4}
+              style={
+                h.tag === 'h2'
+                  ? // Si debajo cuelga un apartado, la misma separación que entre apartados
+                    headings[i + 1] && headings[i + 1].tag !== 'h2'
+                    ? [styles.tocH2, { marginBottom: styles.tocH3.marginBottom }]
+                    : styles.tocH2
+                  : h.tag === 'h3'
+                    ? styles.tocH3
+                    : styles.tocH4
+              }
             >
               {h.text}
             </Text>
