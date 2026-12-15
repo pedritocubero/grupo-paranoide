@@ -8,13 +8,15 @@ import Link from 'next/link'
 import { TableOfContents } from '@/components/TableOfContents'
 import { extractHeadings } from '@/lib/headings'
 import { quoteCitationParagraphs } from '@/lib/citations'
+import { glueDashes } from '@/lib/dash-glue'
 import { useEffect, useRef, useState } from 'react'
 import React from 'react'
 
 const richTextConverters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,
   text: ({ node }: { node: any }) => {
-    const rendered = (defaultConverters as any).text?.({ node }) ?? node.text
+    const glued = typeof node.text === 'string' ? { ...node, text: glueDashes(node.text) } : node
+    const rendered = (defaultConverters as any).text?.({ node: glued }) ?? glued.text
     if (!node.style) return rendered
     const styleObj: Record<string, string> = {}
     node.style.split(';').forEach((rule: string) => {
