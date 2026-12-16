@@ -94,9 +94,9 @@ const styles = StyleSheet.create({
   },
   tocTitle: {
     fontFamily: 'Helvetica',
-    fontSize: 7,
-    letterSpacing: 2,
-    color: '#aaaaaa',
+    fontSize: 11,
+    letterSpacing: 3,
+    color: '#555555',
     marginBottom: 28,
   },
   tocH2: {
@@ -532,7 +532,7 @@ export function ChapterDocument({
         )}
         {references.length > 0 && (
           <View break style={{ marginTop: 32, paddingTop: 16, borderTop: '1px solid #e0e0e0' }}>
-            <Text style={{ fontFamily: 'Helvetica', fontSize: 7, letterSpacing: 2, color: '#aaaaaa', marginBottom: 16 }}>
+            <Text style={{ fontFamily: 'Helvetica', fontSize: 11, letterSpacing: 3, color: '#555555', marginBottom: 16 }}>
               {refsLabel}
             </Text>
             {references.map((ref) => (
