@@ -36,6 +36,15 @@ export function middleware(request: NextRequest) {
     return redirect
   }
 
+  // Direcciones sin idioma (/sobre-mi, /capitulos, /capitulo/...): a la versión que toque.
+  if (/^\/(sobre-mi\/?$|capitulos\/?$|capitulo\/)/.test(pathname)) {
+    const url = request.nextUrl.clone()
+    url.pathname = `/${pickLocale(request.headers.get('accept-language'))}${pathname}`
+    const redirect = NextResponse.redirect(url, 307)
+    redirect.headers.set('Vary', 'Accept-Language')
+    return redirect
+  }
+
   const response = NextResponse.next()
   response.headers.set('x-current-path', pathname)
   return response

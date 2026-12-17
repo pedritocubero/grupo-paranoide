@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation'
 import NavLink from '@/components/NavLink'
 import LangSelector from '@/components/LangSelector'
 import HtmlLang from '@/components/HtmlLang'
@@ -14,6 +15,8 @@ const NAV_LINKS = [
 
 export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params
+  // Solo existen /es y /en: cualquier otra cosa es «página no encontrada».
+  if (locale !== 'es' && locale !== 'en') notFound()
 
   return (
     <>
