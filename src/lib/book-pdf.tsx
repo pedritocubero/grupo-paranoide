@@ -242,7 +242,7 @@ function renderLexical(content: SerializedEditorState, locale: string): React.Re
 function isQuoteLabel(node: LexicalNode, next?: LexicalNode): boolean {
   if (node.type !== 'paragraph' || next?.type !== 'quote') return false
   const text = (node.children ?? []).map((c) => (c.text as string) ?? '').join('').trim()
-  return text.length > 0 && text.length <= 80 && !/[:,]$/.test(text)
+  return text.length > 0 && text.length <= 80 && !/[:,…]$/.test(text)
 }
 
 // Cita completa: acaba con su referencia "(n)." o con comillas de cierre. Si no, la

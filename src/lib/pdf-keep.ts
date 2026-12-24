@@ -19,7 +19,7 @@ const plainText = (node: Node): string => node.text ?? (node.children ?? []).map
 function isLabel(node: Node, next?: Node): boolean {
   if (node.type !== 'paragraph' || !next) return false
   const text = plainText(node).trim()
-  if (!text || text.length > 80 || /[:,]$/.test(text)) return false
+  if (!text || text.length > 80 || /[:,…]$/.test(text)) return false
   return next.type === 'quote' || /^[“"«]/.test(plainText(next).trim())
 }
 

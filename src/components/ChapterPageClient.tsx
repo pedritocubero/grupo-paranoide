@@ -121,7 +121,10 @@ export default function ChapterPageClient({ initialData, locale, prevChapter, ne
       // Etiqueta corta (p.ej. "Personalidad anal-erótica. Ernest Jones.") pegada a su cita:
       // mismo umbral de 80 caracteres que usa el importador para distinguir etiqueta de cita.
       // Solo a las etiquetas se les quita el punto final; un párrafo largo conserva el suyo.
-      const isLabel = (prev.textContent ?? '').trim().length <= 80
+      // Si acaba en dos puntos, coma o puntos suspensivos no es un rótulo, sino una frase
+      // que introduce la cita: va separada como un párrafo normal (igual que en los PDF).
+      const prevText = (prev.textContent ?? '').trim()
+      const isLabel = prevText.length <= 80 && !/[:,…]$/.test(prevText)
       if (isLabel) stripTrailingPeriod(prev)
       prev.classList.toggle('quote-label', isLabel)
     })
