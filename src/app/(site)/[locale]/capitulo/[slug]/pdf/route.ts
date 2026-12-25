@@ -1,14 +1,13 @@
-import { ChapterDocument } from '@/lib/chapter-pdf'
+import { renderChapterPdf } from '@/lib/chapter-pdf'
 import { getPayloadClient } from '@/lib/payload'
-import { renderToBuffer } from '@react-pdf/renderer'
-import type { DocumentProps } from '@react-pdf/renderer'
-import { createElement } from 'react'
-import type { ReactElement } from 'react'
 import type { SerializedEditorState } from 'lexical'
 import { trackPdfDownload } from '@/lib/track-pdf'
+import { pdfVersion, readCachedPdf, saveCachedPdf } from '@/lib/pdf-cache'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
+// La primera composición de un capítulo largo puede tardar varios minutos.
+export const maxDuration = 800
 
 export async function GET(
   req: Request,
@@ -48,20 +47,26 @@ export async function GET(
     references,
   }
 
-  let pdfBuffer: Buffer
-  try {
-    pdfBuffer = await renderToBuffer(
-      createElement(ChapterDocument, { chapter: chapterData, locale }) as ReactElement<DocumentProps>,
-    )
-  } catch (err) {
-    const msg = err instanceof Error ? err.stack ?? err.message : String(err)
-    console.error('[PDF] renderToBuffer failed:', msg)
-    console.error('[PDF] sections count:', sections.length)
-    console.error('[PDF] first section sample:', JSON.stringify(sections[0]?.content?.root?.children?.[0])?.slice(0, 300))
-    return new Response(`PDF generation failed: ${msg}`, { status: 500 })
+  const version = pdfVersion(chapterData)
+  let pdfBuffer = await readCachedPdf(payload, slug, locale, version)
+
+  if (!pdfBuffer) {
+    try {
+      pdfBuffer = await renderChapterPdf(chapterData, locale)
+    } catch (err) {
+      const msg = err instanceof Error ? err.stack ?? err.message : String(err)
+      console.error('[PDF] renderChapterPdf failed:', msg)
+      console.error('[PDF] sections count:', sections.length)
+      console.error('[PDF] first section sample:', JSON.stringify(sections[0]?.content?.root?.children?.[0])?.slice(0, 300))
+      return new Response(`PDF generation failed: ${msg}`, { status: 500 })
+    }
+    saveCachedPdf(payload, slug, locale, version, pdfBuffer)
   }
 
-  trackPdfDownload(req, { kind: 'capitulo', slug, locale })
+  // Las peticiones que solo preparan los PDF tras publicar no cuentan como descargas.
+  if (req.headers.get('user-agent') !== 'preparar-pdf') {
+    trackPdfDownload(req, { kind: 'capitulo', slug, locale })
+  }
 
   const filename = `${slug}-${locale}.pdf`
 

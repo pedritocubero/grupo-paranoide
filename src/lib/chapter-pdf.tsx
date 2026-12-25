@@ -1,4 +1,4 @@
-import { Document, Font, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { Document, Font, Page, renderToBuffer, StyleSheet, Text, View } from '@react-pdf/renderer'
 import type { SerializedEditorState } from 'lexical'
 import path from 'path'
 import React from 'react'
@@ -7,6 +7,9 @@ import { extractHeadings } from '@/lib/headings'
 import { stripTrailingPeriod, stripQuoteMarks } from '@/lib/citations'
 import { hyphenateEs } from '@/lib/hyphenation-es'
 import { pdfTextColor } from '@/lib/text-color'
+
+// Único gris de la portada; el título del capítulo va en negro.
+const COVER_GRAY = '#888888'
 
 // Evita que una palabra del título de portada se corte con un guion al final de línea.
 const noHyphenation = (word: string) => [word]
@@ -55,16 +58,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   coverBookTitle: {
+    position: 'absolute',
+    top: 36,
+    left: 72,
+    right: 72,
     fontFamily: 'Helvetica',
     fontSize: 9,
-    color: '#888888',
-    marginBottom: 20,
+    color: COVER_GRAY,
     textAlign: 'center',
   },
   coverChapterNum: {
     fontFamily: 'Helvetica',
     fontSize: 10,
-    color: '#666666',
+    color: COVER_GRAY,
     marginBottom: 10,
     textAlign: 'center',
   },
@@ -80,7 +86,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Times-Italic',
     fontSize: 10,
     textAlign: 'center',
-    color: '#666666',
+    color: COVER_GRAY,
     marginBottom: 80,
   },
   tocPage: {
@@ -100,10 +106,21 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   tocH2: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
     fontFamily: 'Times-Roman',
     fontSize: 11,
     marginBottom: 4,
     marginTop: 10,
+  },
+  tocH2Text: {
+    flex: 1,
+    paddingRight: 12,
+  },
+  // Ancho fijo: el índice ocupa lo mismo con y sin números (ver renderChapterPdf).
+  tocH2Page: {
+    width: 28,
+    textAlign: 'right',
   },
   tocH3: {
     fontFamily: 'Times-Roman',
@@ -112,17 +129,10 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     color: '#444444',
   },
-  tocH4: {
-    fontFamily: 'Times-Italic',
-    fontSize: 9,
-    marginLeft: 32,
-    marginBottom: 3,
-    color: '#666666',
-  },
   coverAuthor: {
     fontFamily: 'Helvetica',
     fontSize: 8,
-    color: '#999999',
+    color: COVER_GRAY,
     textAlign: 'center',
   },
   paragraph: {
@@ -303,6 +313,7 @@ function renderBlock(
   key: string,
   extraStyle?: Record<string, unknown>,
   keepWithNext?: number,
+  onPage?: (page: number) => void,
 ): React.ReactNode {
   switch (node.type) {
     case 'paragraph': {
@@ -320,8 +331,19 @@ function renderBlock(
       const style =
         tag === 'h1' ? styles.heading1 : tag === 'h2' ? styles.heading2 : tag === 'h3' ? styles.heading3 : styles.heading4
       return (
-        <View key={key} style={{ ...style, ...extraStyle }} minPresenceAhead={keepWithNext ?? 60}>
+        // Un h2 no se parte: así la marca de página salta siempre junto con el título.
+        <View key={key} style={{ ...style, ...extraStyle }} minPresenceAhead={keepWithNext ?? 60} wrap={tag !== 'h2'}>
           <Text hyphenationCallback={bodyHyphenation}>{renderInline(node.children ?? [])}</Text>
+          {onPage && (
+            // Texto invisible que anota en qué página cae el título.
+            <Text
+              style={{ position: 'absolute', top: 0, left: 0 }}
+              render={({ pageNumber }) => {
+                onPage(pageNumber)
+                return ''
+              }}
+            />
+          )}
         </View>
       )
     }
@@ -402,7 +424,11 @@ function asQuoteIfCitation(node: LexicalNode): LexicalNode {
   return /^[“"«]/.test(text) && /\(\d+([,–-]\s*\d+)*\)\.?$/.test(text) ? { ...node, type: 'quote' } : node
 }
 
-function renderLexical(content: SerializedEditorState, locale: string): React.ReactNode[] {
+function renderLexical(
+  content: SerializedEditorState,
+  locale: string,
+  pageMarker: (node: LexicalNode) => ((page: number) => void) | undefined,
+): React.ReactNode[] {
   // Se fija aquí, de forma síncrona, justo antes de crear los textos que la leen.
   bodyHyphenation = locale === 'es' ? hyphenateEs : undefined
   const root = content.root as unknown as LexicalNode
@@ -412,7 +438,7 @@ function renderLexical(content: SerializedEditorState, locale: string): React.Re
     const next = children[i + 1]
     // Igual que la web: sin punto final en epígrafes de cita ni en títulos h2-h4.
     const dropPeriod = isQuoteLabel(child, next) || (child.type === 'heading' && ['h2', 'h3', 'h4'].includes(child.tag as string))
-    return renderBlock(dropPeriod ? stripTrailingPeriod(child) : child, String(i), blockExtraStyle(child, next), space[i])
+    return renderBlock(dropPeriod ? stripTrailingPeriod(child) : child, String(i), blockExtraStyle(child, next), space[i], pageMarker(child))
   })
 }
 
@@ -463,12 +489,27 @@ type Chapter = {
 
 const MAIN_BOOK_TITLE = { es: 'El grupo paranoide', en: 'The Paranoid Group' }
 
+function hasText(node: LexicalNode): boolean {
+  if (node.text?.replace(/\./g, '').trim()) return true
+  return (node.children ?? []).some(hasText)
+}
+
 export function ChapterDocument({
   chapter,
   locale,
+  tocPages = [],
+  onHeadingPage,
+  blankBeforeText = false,
+  onTextPage,
 }: {
   chapter: Chapter
   locale: string
+  /** Página de cada h2, en orden de aparición. */
+  tocPages?: number[]
+  onHeadingPage?: (index: number, page: number) => void
+  /** Página en blanco extra para que el texto empiece en página impar. */
+  blankBeforeText?: boolean
+  onTextPage?: (page: number) => void
 }) {
   const lang = locale === 'es' ? 'es' : 'en'
   const bookTitle = MAIN_BOOK_TITLE[lang]
@@ -479,7 +520,16 @@ export function ChapterDocument({
   const refsLabel = locale === 'es' ? 'REFERENCIAS' : 'REFERENCES'
   const sections = chapter.sections ?? []
   const references = chapter.references ?? []
-  const headings = extractHeadings(sections)
+  // En el índice no entran los h4 (en el texto sí).
+  const headings = extractHeadings(sections).filter((h) => h.tag !== 'h4')
+  let h2Count = 0
+  const pageMarker = (node: LexicalNode) => {
+    // Mismo criterio que extractHeadings: los títulos vacíos no cuentan.
+    if (node.type !== 'heading' || node.tag !== 'h2' || !hasText(node)) return undefined
+    const index = h2Count++
+    return onHeadingPage && ((page: number) => onHeadingPage(index, page))
+  }
+  let tocIndex = 0
 
   return (
     <Document
@@ -490,8 +540,8 @@ export function ChapterDocument({
     >
       {/* Cover page */}
       <Page size="A4" style={styles.coverPage}>
+        <Text style={styles.coverBookTitle}>{bookTitle}</Text>
         <View style={styles.coverInner}>
-          <Text style={styles.coverBookTitle}>{bookTitle}</Text>
           {Number.isInteger(chapter.order) && (chapter.order as number) > 0 && (
             <Text style={styles.coverChapterNum}>
               {chapterLabel} {chapter.order as number}
@@ -507,28 +557,47 @@ export function ChapterDocument({
         </View>
       </Page>
 
+      {/* Reverso de la portada, en blanco */}
+      <Page size="A4" />
+
       {/* TOC page — only if there are headings */}
       {headings.length > 0 && (
         <Page size="A4" style={styles.tocPage}>
           <Text style={styles.tocTitle}>{tocLabel}</Text>
-          {headings.map((h, i) => (
-            <Text
-              key={i}
-              style={h.tag === 'h2' ? styles.tocH2 : h.tag === 'h3' ? styles.tocH3 : styles.tocH4}
-            >
-              {h.text}
-            </Text>
-          ))}
+          {headings.map((h, i) =>
+            h.tag === 'h2' ? (
+              <View key={i} style={styles.tocH2} wrap={false}>
+                <Text style={styles.tocH2Text}>{h.text}</Text>
+                <Text style={styles.tocH2Page}>{tocPages[tocIndex++] ?? ' '}</Text>
+              </View>
+            ) : (
+              <Text key={i} style={styles.tocH3}>
+                {h.text}
+              </Text>
+            ),
+          )}
           <View style={styles.pageNumber} fixed>
 <Text render={({ pageNumber }) => String(pageNumber)} />
 </View>
         </Page>
       )}
 
+      {blankBeforeText && <Page size="A4" />}
+
       {/* Content pages — react-pdf paginates automatically */}
       <Page size="A4" style={styles.page}>
+        {onTextPage && (
+          // Texto invisible que anota en qué página empieza el texto.
+          <Text
+            style={{ position: 'absolute', top: 0, left: 0 }}
+            render={({ pageNumber }) => {
+              onTextPage(pageNumber)
+              return ''
+            }}
+          />
+        )}
         {sections.map((section) =>
-          section.content ? renderLexical(section.content, locale) : null,
+          section.content ? renderLexical(section.content, locale, pageMarker) : null,
         )}
         {references.length > 0 && (
           <View break style={{ marginTop: 32, paddingTop: 16, borderTop: '1px solid #e0e0e0' }}>
@@ -555,5 +624,38 @@ export function ChapterDocument({
 </View>
       </Page>
     </Document>
+  )
+}
+
+/**
+ * Compone el PDF dos veces: la primera anota dónde empieza el texto y en qué
+ * página cae cada h2; la segunda deja el texto en página impar (anverso al
+ * imprimir a doble cara) y escribe los números en el índice.
+ */
+export async function renderChapterPdf(chapter: Chapter, locale: string): Promise<Buffer> {
+  const pages: number[] = []
+  let textPage = 0
+  const first = await renderToBuffer(
+    <ChapterDocument
+      chapter={chapter}
+      locale={locale}
+      onHeadingPage={(index, page) => {
+        pages[index] = page
+      }}
+      onTextPage={(page) => {
+        textPage ||= page
+      }}
+    />,
+  )
+  const blankBeforeText = textPage % 2 === 0 && textPage > 0
+  if (pages.length === 0 && !blankBeforeText) return first
+  const shift = blankBeforeText ? 1 : 0
+  return renderToBuffer(
+    <ChapterDocument
+      chapter={chapter}
+      locale={locale}
+      blankBeforeText={blankBeforeText}
+      tocPages={pages.map((page) => page + shift)}
+    />,
   )
 }
