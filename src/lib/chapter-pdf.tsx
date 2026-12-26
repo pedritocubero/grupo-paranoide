@@ -154,7 +154,9 @@ const styles = StyleSheet.create({
   },
   heading3: {
     fontFamily: 'Times-Bold',
-    fontSize: 14,
+    fontSize: 12,
+    textTransform: 'uppercase',
+    color: '#444444',
     marginTop: 16,
     marginBottom: 6,
     lineHeight: 1.3,
@@ -162,6 +164,7 @@ const styles = StyleSheet.create({
   heading4: {
     fontFamily: 'Times-BoldItalic',
     fontSize: 12.5,
+    color: '#444444',
     marginTop: 16,
     marginBottom: 8,
     lineHeight: 1.3,
