@@ -65,6 +65,7 @@ export default function ChapterPageClient({ initialData, locale, prevChapter, ne
 
   const sections = (data.sections ?? []) as Section[]
   const headings = extractHeadings(sections)
+  const indexHeadings = headings.filter((h) => h.tag !== 'h4')
   const proseRef = useRef<HTMLDivElement>(null)
   const [showScrollTop, setShowScrollTop] = useState(false)
 
@@ -215,6 +216,7 @@ export default function ChapterPageClient({ initialData, locale, prevChapter, ne
   const nextLabel    = locale === 'es' ? 'Siguiente →' : 'Next →'
   const topLabel     = locale === 'es' ? '↑ Inicio' : '↑ Top'
   const pdfLabel     = locale === 'es' ? '↓ Descargar PDF' : '↓ Download PDF'
+  const indexLabel   = locale === 'es' ? 'Índice' : 'Contents'
 
   return (
     <div className="flex items-start py-16">
@@ -271,6 +273,27 @@ export default function ChapterPageClient({ initialData, locale, prevChapter, ne
                 {pdfLabel}
               </a>
             </div>
+
+            {/* Índice del capítulo: solo h2 y h3, siempre desplegado */}
+            {indexHeadings.length > 0 && (
+              <nav aria-label={indexLabel} className="mt-10 py-6 border-y border-stone-200">
+                <p className="font-sans text-xs tracking-widest uppercase text-stone-400 mb-4">
+                  {indexLabel}
+                </p>
+                <ul className="font-serif leading-snug">
+                  {indexHeadings.map((h) => (
+                    <li key={h.id} className={h.tag === 'h2' ? 'mt-3 first:mt-0' : 'mt-1 pl-6'}>
+                      <a
+                        href={`#${h.id}`}
+                        className={`hover:underline underline-offset-4 ${h.tag === 'h2' ? 'text-base text-stone-800' : 'text-sm text-stone-500'}`}
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
           </header>
 
           {/* Contenido */}
