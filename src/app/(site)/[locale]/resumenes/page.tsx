@@ -47,16 +47,16 @@ export default async function ResumenesPage({ params }: Props) {
       <h1 className="font-serif text-4xl text-foreground leading-tight text-center mb-16">
         {locale === 'en' ? 'Chapter summaries' : 'Resúmenes de los capítulos'}
       </h1>
-      <ol className="space-y-5">
+      <ol className="space-y-4">
         {chapters.map((c) => (
-          <li key={c.id} className="flex gap-4">
-            <span className="font-sans text-sm text-stone-400 w-6 shrink-0 pt-1 text-right">
+          <li key={c.id} className="flex items-baseline gap-4">
+            <span className="font-sans text-xs text-stone-300 w-5 shrink-0 text-right">
               {c.order as number}
             </span>
             <div>
               <Link
                 href={`/${locale}/resumenes/${c.slug as string}`}
-                className="font-serif text-xl text-foreground hover:underline underline-offset-4"
+                className="font-serif text-lg text-foreground hover:text-stone-500 transition-colors"
               >
                 {c.title as string}
               </Link>
