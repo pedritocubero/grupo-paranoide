@@ -10,9 +10,11 @@ type ChapterListItem = {
 export function ChapterIndexList({
   chapters,
   locale,
+  section = 'capitulo',
 }: {
   chapters: ChapterListItem[]
   locale: string
+  section?: 'capitulo' | 'resumenes'
 }) {
   return (
     <ol className="space-y-4">
@@ -25,20 +27,20 @@ export function ChapterIndexList({
             <div className="flex-1">
               <div className="flex items-baseline justify-between gap-4">
                 <Link
-                  href={`/${locale}/capitulo/${chapter.slug}`}
+                  href={`/${locale}/${section}/${chapter.slug}`}
                   className="font-serif text-lg text-foreground hover:text-stone-500 transition-colors"
                 >
                   {chapter.title}
                 </Link>
                 <div className="flex items-center gap-3 shrink-0">
                   <Link
-                    href={`/${locale}/capitulo/${chapter.slug}`}
+                    href={`/${locale}/${section}/${chapter.slug}`}
                     className="font-sans text-[11px] tracking-widest uppercase text-stone-400 hover:text-stone-700 transition-colors"
                   >
                     {locale === 'en' ? 'Read' : 'Leer'}
                   </Link>
                   <a
-                    href={`/${locale}/capitulo/${chapter.slug}/pdf`}
+                    href={`/${locale}/${section}/${chapter.slug}/pdf`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-sans text-[11px] tracking-widest uppercase text-stone-400 hover:text-stone-700 transition-colors"

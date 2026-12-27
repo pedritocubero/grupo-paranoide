@@ -1,7 +1,8 @@
-import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getPayloadClient } from '@/lib/payload'
 import { SUMMARIES } from '@/lib/resumenes'
+import { ChapterIndexList } from '@/components/ChapterIndexList'
+import { PART_LABELS } from '@/lib/parts'
 import { alternatesFor, localeOf, openGraphFor } from '@/lib/seo'
 
 export const revalidate = 3600
@@ -38,37 +39,40 @@ export default async function ResumenesPage({ params }: Props) {
     locale: localeOf(locale),
     sort: 'order',
     limit: 100,
-    select: { slug: true, title: true, order: true },
+    select: { slug: true, title: true, order: true, part: true },
   })
-  const chapters = docs.filter((c) => SUMMARIES[c.order as number])
+  const byPart = (['I', 'II', 'III', 'obstinaciones'] as const).map((part) => ({
+    part,
+    label: PART_LABELS[part][localeOf(locale)],
+    chapters: docs
+      .filter((c) => c.part === part && SUMMARIES[c.order as number])
+      .map((c) => ({
+        slug: c.slug as string,
+        title: c.title as string,
+        order: c.order as number,
+        subtitle: SUMMARIES[c.order as number].reviewed
+          ? null
+          : locale === 'en'
+            ? 'Pending review'
+            : 'Pendiente de revisión',
+      })),
+  }))
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-16">
       <h1 className="font-serif text-4xl text-foreground leading-tight text-center mb-16">
         {locale === 'en' ? 'Chapter summaries' : 'Resúmenes de los capítulos'}
       </h1>
-      <ol className="space-y-4">
-        {chapters.map((c) => (
-          <li key={c.id} className="flex items-baseline gap-4">
-            <span className="font-sans text-xs text-stone-300 w-5 shrink-0 text-right">
-              {c.order as number}
-            </span>
-            <div>
-              <Link
-                href={`/${locale}/resumenes/${c.slug as string}`}
-                className="font-serif text-lg text-foreground hover:text-stone-500 transition-colors"
-              >
-                {c.title as string}
-              </Link>
-              {!SUMMARIES[c.order as number].reviewed && (
-                <p className="font-sans text-xs text-stone-400 mt-1">
-                  {locale === 'en' ? 'Pending review' : 'Pendiente de revisión'}
-                </p>
-              )}
-            </div>
-          </li>
+      <div className="space-y-12">
+        {byPart.map(({ part, label, chapters }) => (
+          <section key={part}>
+            <h2 className="font-sans text-xs tracking-widest uppercase text-stone-400 mb-6 pb-3 border-b border-stone-100">
+              {label}
+            </h2>
+            <ChapterIndexList chapters={chapters} locale={locale} section="resumenes" />
+          </section>
         ))}
-      </ol>
+      </div>
     </div>
   )
 }
