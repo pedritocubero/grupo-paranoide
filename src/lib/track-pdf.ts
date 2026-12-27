@@ -5,7 +5,7 @@ import { getPayloadClient } from '@/lib/payload'
 // respuesta, y cualquier fallo se ignora: el lector siempre recibe su PDF.
 export function trackPdfDownload(
   req: Request,
-  data: { kind: 'libro' | 'capitulo'; slug?: string; locale: string },
+  data: { kind: 'libro' | 'capitulo' | 'resumen'; slug?: string; locale: string },
 ) {
   const country = req.headers.get('x-vercel-ip-country') ?? undefined
   const userAgent = req.headers.get('user-agent')?.slice(0, 200) ?? undefined

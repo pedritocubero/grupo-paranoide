@@ -1,12 +1,13 @@
 import { getPayloadClient } from '@/lib/payload'
 import { SUMMARIES } from '@/lib/resumenes'
 import { renderSummaryPdf } from '@/lib/summary-pdf'
+import { trackPdfDownload } from '@/lib/track-pdf'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ locale: string; slug: string }> },
 ) {
   const { locale, slug } = await params
@@ -32,6 +33,8 @@ export async function GET(
     summary,
     locale,
   )
+  trackPdfDownload(req, { kind: 'resumen', slug, locale })
+
   const name = locale === 'es' ? 'resumen' : 'summary'
 
   return new Response(new Uint8Array(pdf), {
