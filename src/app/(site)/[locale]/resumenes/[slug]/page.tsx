@@ -71,6 +71,14 @@ export default async function ResumenPage({ params }: Props) {
             {en ? 'Pending review' : 'Pendiente de revisión'}
           </p>
         )}
+        <a
+          href={`/${locale}/resumenes/${slug}/pdf`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block mt-6 font-sans text-sm text-stone-500 hover:text-foreground"
+        >
+          {en ? '↓ Download PDF' : '↓ Descargar PDF'}
+        </a>
       </header>
 
       <div className="font-serif text-lg leading-relaxed text-foreground space-y-6">
