@@ -65,8 +65,8 @@ export default async function ResumenesPage({ params }: Props) {
       </h1>
       <p className="font-sans text-xs text-stone-500 leading-relaxed text-center mb-16">
         {locale === 'en'
-          ? 'Summaries generated with Claude (Anthropic’s artificial intelligence) and reviewed by the author. Those marked “Pending review” have not yet been reviewed.'
-          : 'Resúmenes generados con Claude (inteligencia artificial de Anthropic) y revisados por el autor. Los marcados como «Pendiente de revisión» aún no lo han sido.'}
+          ? 'Generated with Claude (Anthropic’s artificial intelligence) and reviewed by the author. Those marked “Pending review” have not yet been reviewed.'
+          : 'Generados con Claude (inteligencia artificial de Anthropic) y revisados por el autor. Los marcados como «Pendiente de revisión» aún no lo han sido.'}
       </p>
       <div className="space-y-12">
         {byPart.map(({ part, label, chapters }) => (
