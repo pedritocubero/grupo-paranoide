@@ -10,6 +10,7 @@ type Props = {
 
 const NAV_LINKS = [
   { href: '/capitulos', es: 'Capítulos', en: 'Chapters' },
+  { href: '/resumenes', es: 'Resúmenes', en: 'Summaries' },
   { href: '/sobre-mi', es: 'Sobre mí', en: 'About me' },
 ]
 
@@ -34,7 +35,13 @@ export default async function HeroLayout({ children, params }: Props) {
               <NavLink
                 key={href}
                 href={`/${locale}${href}`}
-                also={href === '/capitulos' ? `/${locale}/capitulo/` : undefined}
+                also={
+                  href === '/capitulos'
+                    ? `/${locale}/capitulo/`
+                    : href === '/resumenes'
+                      ? `/${locale}/resumenes/`
+                      : undefined
+                }
                 className="font-sans text-[11px] tracking-widest uppercase text-white/95 hover:text-white transition-colors hidden md:block"
               >
                 {locale === 'en' ? en : es}
@@ -50,7 +57,13 @@ export default async function HeroLayout({ children, params }: Props) {
           <NavLink
             key={href}
             href={`/${locale}${href}`}
-            also={href === '/capitulos' ? `/${locale}/capitulo/` : undefined}
+            also={
+                  href === '/capitulos'
+                    ? `/${locale}/capitulo/`
+                    : href === '/resumenes'
+                      ? `/${locale}/resumenes/`
+                      : undefined
+                }
             className="font-sans text-xs tracking-widest uppercase text-white py-2"
           >
             {locale === 'en' ? en : es}

@@ -37,7 +37,7 @@ export function middleware(request: NextRequest) {
   }
 
   // Direcciones sin idioma (/sobre-mi, /capitulos, /capitulo/...): a la versión que toque.
-  if (/^\/(sobre-mi\/?$|capitulos\/?$|capitulo\/)/.test(pathname)) {
+  if (/^\/(sobre-mi\/?$|capitulos\/?$|capitulo\/|resumenes)/.test(pathname)) {
     const url = request.nextUrl.clone()
     url.pathname = `/${pickLocale(request.headers.get('accept-language'))}${pathname}`
     const redirect = NextResponse.redirect(url, 307)

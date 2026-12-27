@@ -10,6 +10,7 @@ type Props = {
 
 const NAV_LINKS = [
   { href: '/capitulos', es: 'Capítulos', en: 'Chapters' },
+  { href: '/resumenes', es: 'Resúmenes', en: 'Summaries' },
   { href: '/sobre-mi', es: 'Sobre mí', en: 'About me' },
 ]
 
@@ -34,7 +35,13 @@ export default async function LocaleLayout({ children, params }: Props) {
               <NavLink
                 key={href}
                 href={`/${locale}${href}`}
-                also={href === '/capitulos' ? `/${locale}/capitulo/` : undefined}
+                also={
+                  href === '/capitulos'
+                    ? `/${locale}/capitulo/`
+                    : href === '/resumenes'
+                      ? `/${locale}/resumenes/`
+                      : undefined
+                }
                 className="font-sans text-sm text-stone-600 hover:text-foreground transition-colors hidden md:block"
               >
                 {locale === 'en' ? en : es}
@@ -49,7 +56,13 @@ export default async function LocaleLayout({ children, params }: Props) {
             <NavLink
               key={href}
               href={`/${locale}${href}`}
-              also={href === '/capitulos' ? `/${locale}/capitulo/` : undefined}
+              also={
+                  href === '/capitulos'
+                    ? `/${locale}/capitulo/`
+                    : href === '/resumenes'
+                      ? `/${locale}/resumenes/`
+                      : undefined
+                }
               className="font-sans text-sm text-stone-600 hover:text-foreground transition-colors py-1"
             >
               {locale === 'en' ? en : es}
