@@ -138,7 +138,7 @@ export default function ChapterPageClient({ initialData, locale, prevChapter, ne
       heading.id = count === 0 ? base : `${base}-${count}`
     })
 
-    // Convertir (N) en links a #ref-N cuando N es una referencia válida.
+    // Convertir (N), o [N] dentro de un paréntesis, en links a #ref-N cuando N es una referencia válida.
     // El número de una cita puede llegar en un nodo de texto separado del resto
     // de la frase (Word divide el párrafo en "runs" por motivos internos, aunque
     // no haya ningún cambio de estilo visible), así que buscamos el patrón "(N)"
@@ -163,18 +163,18 @@ export default function ChapterPageClient({ initialData, locale, prevChapter, ne
           textNodes.push(tn)
           combined += tn.textContent ?? ''
         }
-        if (!/\(\d+\)|(?:citad[oa]s?|cited) (?:en|in) \d+/i.test(combined)) continue
+        if (!/\(\d+\)|\[\d+\]|(?:citad[oa]s?|cited) (?:en|in) \d+/i.test(combined)) continue
 
         const matches: { start: number; end: number; num: string }[] = []
-        // Dos formas de citar una referencia: "(20)" y "(Autor, citado en 20)".
-        // En la segunda solo se enlaza el número, no la frase.
-        const re = /\((\d+)\)|(?:citad[oa]s?|cited) (?:en|in) (\d+)/gi
+        // Tres formas de citar una referencia: "(20)", "[20]" (cuando ya va dentro de un
+        // paréntesis) y "(Autor, citado en 20)". En la última solo se enlaza el número, no la frase.
+        const re = /\((\d+)\)|\[(\d+)\]|(?:citad[oa]s?|cited) (?:en|in) (\d+)/gi
         let m: RegExpExecArray | null
         while ((m = re.exec(combined))) {
-          const num = m[1] ?? m[2]
+          const num = m[1] ?? m[2] ?? m[3]
           if (!validNums.has(num)) continue
           const end = m.index + m[0].length
-          const start = m[1] !== undefined ? m.index : end - num.length
+          const start = m[3] === undefined ? m.index : end - num.length
           matches.push({ start, end, num })
         }
         if (matches.length === 0) continue
