@@ -64,7 +64,9 @@ body {
   margin-bottom: 1.68rem;
 }
 
-/* Al saltar desde el índice, el título queda por debajo de la cabecera fija de la web. */
+/* Al saltar desde el índice o desde una cita, el título o la referencia quedan por
+   debajo de la cabecera fija de la web. */
+li[id^="ref-"],
 .prose h2,
 .prose h3,
 .prose h4 {
